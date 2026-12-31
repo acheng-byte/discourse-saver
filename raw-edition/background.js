@@ -3275,7 +3275,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
         // 使用 data URL（Service Worker 不支持 URL.createObjectURL）
         const base64Content = btoa(unescape(encodeURIComponent(request.content)));
-        const dataUrl = 'data:text/html;charset=utf-8;base64,' + base64Content;
+        const dataUrl = typeof URL.createObjectURL === 'function'
+          ? URL.createObjectURL(new Blob([request.content], { type: 'text/html;charset=utf-8' }))
+          : 'data:text/html;charset=utf-8;base64,' + base64Content;
 
         // 使用 chrome.downloads API 下载
         const downloadId = await chrome.downloads.download({
@@ -3316,7 +3318,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         console.log('[Discourse Saver] MD 清理后的文件名:', safeFilename);
 
         const base64Content = btoa(unescape(encodeURIComponent(request.content)));
-        const dataUrl = 'data:text/markdown;charset=utf-8;base64,' + base64Content;
+        const dataUrl = typeof URL.createObjectURL === 'function'
+          ? URL.createObjectURL(new Blob([request.content], { type: 'text/markdown;charset=utf-8' }))
+          : 'data:text/markdown;charset=utf-8;base64,' + base64Content;
 
         const downloadId = await chrome.downloads.download({
           url: dataUrl,
